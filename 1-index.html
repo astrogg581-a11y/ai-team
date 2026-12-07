@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="description" content="اجتماع فريق التحديث">
+<title>اجتماع فريق التحديث</title>
+<style>
+  :root{
+    --bg:#06070a;
+    --card:#101219;
+    --card2:#151824;
+    --line:rgba(255,255,255,.075);
+    --txt:#f2f4fa;
+    --muted:#8a90a3;
+    --dim:#5c6275;
+    --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{background:#06070a}
+  body{
+    min-height:100vh;min-height:100dvh;
+    background:
+      radial-gradient(115% 70% at 50% -12%, #1a1e33 0%, rgba(12,14,22,0) 55%),
+      radial-gradient(90% 55% at 100% 110%, #141a2b 0%, rgba(8,9,14,0) 60%),
+      #06070a;
+    color:var(--txt);
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+    user-select:none;
+  }
+  .app{
+    max-width:540px;margin:0 auto;
+    height:100vh;height:100dvh;
+    display:flex;flex-direction:column;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  /* header */
+  .hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:0 0 auto}
+  .hdr h1{margin:0;font-size:16.5px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+  .hdr .sub{margin:3px 0 0;font-size:10.5px;color:var(--muted);line-height:1.4;
+    max-height:2.8em;overflow:hidden;transition:color .3s}
+  .hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+  .timer{
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+    font-size:13px;font-weight:700;color:#d5dbeb;letter-spacing:.6px;
+    background:rgba(255,255,255,.055);border:1px solid var(--line);
+    border-radius:9px;padding:3px 9px;min-width:62px;text-align:center;
+  }
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:#ff93a2;
+    background:rgba(255,70,95,.09);border:1px solid rgba(255,80,105,.22);border-radius:999px;padding:3px 7px}
+  .live i{width:5px;height:5px;border-radius:50%;background:#ff4d63;display:block;animation:pulse 1.9s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,99,.55)}70%{box-shadow:0 0 0 6px rgba(255,77,99,0)}100%{box-shadow:0 0 0 0 rgba(255,77,99,0)}}
+
+  .prog{margin-top:7px;height:2px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;flex:0 0 auto}
+  .prog i{display:block;height:100%;width:0;border-radius:2px;
+    background:linear-gradient(90deg,#6f9bff,#b98cff);transition:width .6s ease}
+
+  /* waveform */
+  .wave{display:flex;align-items:center;justify-content:center;gap:3px;height:18px;flex:0 0 auto;
+    opacity:.45;transition:opacity .45s}
+  .wave b{display:block;width:3px;height:14px;border-radius:2px;
+    background:linear-gradient(180deg,#a3b6ff,#5a67ff);
+    transform:scaleY(var(--h,.3));animation:wv 1.05s ease-in-out infinite alternate;animation-play-state:paused}
+  .wave.on{opacity:.95}
+  .wave.on b{animation-play-state:running}
+  @keyframes wv{from{transform:scaleY(var(--h,.3))}to{transform:scaleY(calc(var(--h,.3) * 2.9))}}
+
+  /* agent grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto}
+  .ag{
+    position:relative;overflow:hidden;text-align:right;
+    background:linear-gradient(170deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--r);
+    padding:9px 10px 10px;display:flex;flex-direction:column;
+    transition:border-color .35s,box-shadow .35s,transform .35s;
+  }
+  .ag::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;
+    background:radial-gradient(120% 105% at 85% 0%,var(--soft),rgba(0,0,0,0) 62%)}
+  .ag.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--soft),0 14px 28px -18px var(--ac);transform:translateY(-1px)}
+  .ag.on::after{opacity:1}
+  .ag.done{border-color:rgba(255,255,255,.115)}
+  .ag-top{display:flex;align-items:center;justify-content:space-between;height:29px;position:relative;z-index:1}
+  .av{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;
+    background:var(--soft);color:var(--ac);border:1px solid rgba(255,255,255,.06);
+    transition:transform .35s,box-shadow .35s}
+  .av svg{width:16px;height:16px;display:block}
+  .ag.on .av{transform:scale(1.08);box-shadow:0 0 16px -3px var(--ac)}
+  .st{font-size:9px;font-weight:700;color:var(--dim);letter-spacing:.2px;transition:color .3s;padding:2px 6px;border-radius:6px}
+  .ag.on .st{color:var(--ac);background:var(--soft)}
+  .ag-name{font-size:14px;font-weight:700;line-height:1.3;position:relative;z-index:1;margin-top:5px}
+  .ag-role{font-size:10.5px;color:var(--ac);font-weight:600;line-height:1.3;position:relative;z-index:1}
+  .ag-note{font-size:9.8px;color:var(--dim);line-height:1.4;margin-top:3px;position:relative;z-index:1;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .eq{position:absolute;left:9px;bottom:9px;display:flex;align-items:flex-end;gap:2px;height:11px;opacity:0;transition:opacity .35s}
+  .ag.on .eq{opacity:1}
+  .eq i{width:2px;height:100%;border-radius:2px;background:var(--ac);transform:scaleY(.25);transform-origin:bottom;
+    animation:wv .65s ease-in-out infinite alternate;animation-play-state:paused}
+  .ag.on .eq i{animation-play-state:running}
+
+  /* caption */
+  .cap{
+    position:relative;flex:0 0 auto;overflow:hidden;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r);
+    padding:10px 12px;display:flex;flex-direction:column;gap:5px;
+    min-height:104px;max-height:33vh;transition:border-color .35s;
+  }
+  .cap-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted);min-height:14px}
+  .cap-head .who{font-weight:700;color:var(--ac,#cfd5e6);display:flex;align-items:center;gap:5px}
+  .cap-head .who svg{width:11px;height:11px}
+  .cap-text{margin:0;font-size:15px;line-height:1.62;color:#eef1f8}
+  .cap-text.muted{color:var(--muted);font-size:13.5px}
+  .caret::after{content:"";display:inline-block;width:2px;height:.95em;margin-inline-start:2px;
+    background:var(--ac,#8ea6ff);vertical-align:-2px;animation:blink .75s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .dots{display:inline-flex;gap:4px;align-items:center;height:15px}
+  .dots i{width:5px;height:5px;border-radius:50%;background:var(--ac,#8ea6ff);display:block;animation:bob 1s infinite ease-in-out}
+  .dots i:nth-child(2){animation-delay:.15s}
+  .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bob{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+  .sum-t{font-size:13px;font-weight:700;margin:0 0 3px;color:#fff}
+  .sum{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .sum li{font-size:11.5px;line-height:1.45;color:#c3c9da;padding-inline-start:14px;position:relative}
+  .sum li::before{content:"";position:absolute;inset-inline-start:0;top:6px;width:5px;height:5px;border-radius:2px;
+    background:var(--ac,#8ea6ff);opacity:.85}
+
+  /* panel */
+  .panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .log-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.022)}
+  .log-h{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:7px 12px 6px;font-size:9.5px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,.05);letter-spacing:.2px}
+  .log-h b{color:var(--muted);font-weight:700;font-size:10px}
+  .log-r{display:inline-flex;align-items:center;gap:7px}
+  .stop{font:inherit;font-size:9px;font-weight:700;color:#8b91a5;cursor:pointer;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:2px 7px}
+  .stop:active{background:rgba(255,255,255,.1)}
+  .log{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 10px 4px}
+  .log::-webkit-scrollbar{display:none}
+  .row{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.045);animation:in .4s ease both}
+  .row:last-child{border-bottom:0}
+  @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .row .who{flex:0 0 auto;min-width:46px;padding-top:1px}
+  .row .who b{display:block;font-size:10px;font-weight:700;color:var(--ac,#8ea6ff);line-height:1.4}
+  .row .who s{display:block;font-size:8.5px;color:#4e5466;text-decoration:none;font-variant-numeric:tabular-nums;line-height:1.4}
+  .row .txt{font-size:12px;line-height:1.55;color:#adb4c8}
+  .row.sys .who b{color:var(--dim)}
+  .row.sys .txt{color:#6d7387}
+
+  .tasks{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;padding:2px 0}
+  .tasks::-webkit-scrollbar{display:none}
+  .task{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;cursor:pointer;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;
+    padding:10px 11px;transition:background .2s,transform .12s,border-color .2s;
+  }
+  .task:active{transform:scale(.985);background:rgba(255,255,255,.07)}
+  .t-ico{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--soft,rgba(255,255,255,.05));color:var(--tc,#9aa6ff);border:1px solid rgba(255,255,255,.05)}
+  .t-ico svg{width:15px;height:15px}
+  .t-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .t-title{font-size:12.5px;font-weight:700;color:#e9edf7;line-height:1.35}
+  .t-desc{font-size:10px;color:var(--dim);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-go{flex:0 0 auto;color:#4d5366}
+  .t-go svg{width:13px;height:13px;display:block}
+
+  .field{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:14px;padding:5px 5px 5px 8px;transition:border-color .2s}
+  .field:focus-within{border-color:rgba(140,160,255,.45)}
+  .field input{flex:1 1 auto;min-width:0;background:none;border:0;outline:none;color:var(--txt);
+    font:inherit;font-size:16px;padding:6px 4px;user-select:text}
+  .field input::placeholder{color:#6b7186;font-size:12.5px}
+  .send{flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:0;cursor:pointer;display:grid;place-items:center;
+    background:linear-gradient(140deg,#6f9bff,#9b7bff);color:#0a0b12;transition:transform .12s}
+  .send:active{transform:scale(.94)}
+  .send svg{width:15px;height:15px}
+
+  .again{flex:0 0 auto;display:flex;gap:8px}
+  .btn{flex:1;font:inherit;font-size:12px;font-weight:700;cursor:pointer;border-radius:12px;padding:11px;
+    background:rgba(255,255,255,.055);border:1px solid var(--line);color:#e6eaf5;transition:transform .12s,background .2s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(140deg,rgba(111,155,255,.22),rgba(155,123,255,.2));
+    border-color:rgba(140,160,255,.32);color:#fff}
+  .hint{flex:0 0 auto;text-align:center;font-size:9px;color:#4a5062;letter-spacing:.2px}
+  [hidden]{display:none !important}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="spark" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 1.8c.72 4.5 1.5 6.55 3.25 7.85C17 10.95 19.1 11.5 23.2 12c-4.1.5-6.2 1.05-7.95 2.35C13.5 15.65 12.72 17.7 12 22.2c-.72-4.5-1.5-6.55-3.25-7.85C7 13.05 4.9 12.5 .8 12c4.1-.5 6.2-1.05 7.95-2.35C10.5 8.35 11.28 6.3 12 1.8z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24">
+    <g transform="translate(24,0) scale(-1,1)">
+      <path fill="currentColor" d="M20.4 12 12.9 5.2 11.3 6.8l4.4 4.4H3v2.2h12.7l-4.4 4.4 1.6 1.6z"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="app">
+  <header class="hdr">
+    <div>
+      <h1>اجتماع فريق التحديث</h1>
+      <p class="sub" id="sub">٤ وكلاء بيشتغلوا معاك على نفس المهمة</p>
+    </div>
+    <div class="hdr-r">
+      <div class="timer" id="dur">00:00</div>
+      <div class="live"><i></i> مباشر</div>
+    </div>
+  </header>
+  <div class="prog"><i id="prog"></i></div>
+
+  <div class="wave" id="wave" aria-hidden="true"></div>
+
+  <section class="grid" id="grid" aria-label="أعضاء الفريق"></section>
+
+  <section class="cap" id="cap" aria-live="polite">
+    <div class="cap-head">
+      <span class="who" id="capWho"><svg><use href="#spark"/></svg><span>الفريق</span></span>
+      <span id="capTime">جاهز</span>
+    </div>
+    <p class="cap-text muted" id="capText">اختار مهمة من تحت، أو اكتب مهمتك، والفريق هيبدأ يتوزّع الشغل ويجيب لك نتيجة.</p>
+  </section>
+
+  <section class="panel">
+    <div class="log-wrap" id="logWrap" hidden>
+      <div class="log-h"><b>سجل الاجتماع</b><span class="log-r"><span id="logCount">٠ من ٤</span><button class="stop" id="stop" type="button">تغيير المهمة</button></span></div>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="tasks" id="tasks">
+      <button class="task" type="button" style="--tc:#6f9bff;--soft:rgba(111,155,255,.14)" data-i="0">
+        <span class="t-ico"><svg><use href="#spark"/></svg></span>
+        <span class="t-body"><span class="t-title">خطة محتوى أسبوعية</span><span class="t-desc">٥ فيديوهات، هوكات، ومواعيد نشر</span></span>
+        <span class="t-go"><svg><use href="#arrow"/></svg></span>
+      </button>
+      <button class="task" type="button" style="--tc:#4fe0bb;--soft:rgba(79,224,187,.13)" data-i="1">
+        <span class="t-ico"><svg><use href="#spark"/></svg></span>
+        <span class="t-body"><span class="t-title">تلخيص اجتماع عميل</span><span class="t-desc">قرارات، مسؤوليات، وإيميل متابعة</span></span>
+        <span class="t-go"><svg><use href="#arrow"/></svg></span>
+      </button>
+      <button class="task" type="button" style="--tc:#ffb15c;--soft:rgba(255,177,92,.13)" data-i="2">
+        <span class="t-ico"><svg><use href="#spark"/></svg></span>
+        <span class="t-body"><span class="t-title">مقارنة ٣ موبايلات</span><span class="t-desc">سعر، بطارية، وكاميرا في قرار واحد</span></span>
+        <span class="t-go"><svg><use href="#arrow"/></svg></span>
+      </button>
+      <button class="task" type="button" style="--tc:#b98cff;--soft:rgba(185,140,255,.13)" data-i="3">
+        <span class="t-ico"><svg><use href="#spark"/></svg></span>
+        <span class="t-body"><span class="t-title">عرض سعر لعميل</span><span class="t-desc">سعر، مراحل تسليم، ونص جاهز للإرسال</span></span>
+        <span class="t-go"><svg><use href="#arrow"/></svg></span>
+      </button>
+      <div class="field">
+        <input id="task" type="text" inputmode="text" autocomplete="off" placeholder="أو اكتب مهمتك هنا…" aria-label="مهمتك">
+        <button class="send" id="send" aria-label="ابدأ">
+          <svg><use href="#arrow"/></svg>
+        </button>
+      </div>
+      <div class="hint">٤ وكلاء · ٤ أدوار · نتيجة واحدة</div>
+    </div>
+
+    <div class="again" id="after" hidden>
+      <button class="btn primary" id="replay">أعد الاجتماع</button>
+      <button class="btn" id="newtask">مهمة تانية</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var AGENTS = [
+    {name:"نور",   role:"وكيل البريد",      note:"بتقرا إيميلاتك وترد قبل ما تصحى",   c:"#6f9bff", s:"rgba(111,155,255,.14)"},
+    {name:"يوسف",  role:"الباحث",           note:"بيدوّر ويتأكد من كل رقم بمصدرين",    c:"#4fe0bb", s:"rgba(79,224,187,.13)"},
+    {name:"ليلى",  role:"مساعد الاجتماعات", note:"بتمسك الوقت وتطلّع القرارات",        c:"#ffb15c", s:"rgba(255,177,92,.13)"},
+    {name:"كريم",  role:"المحرر",           note:"بيحوّل أي كلام لنص نضيف وجاهز",      c:"#b98cff", s:"rgba(185,140,255,.13)"}
+  ];
+
+  var SCENARIOS = [
+    {
+      chip:"خطة محتوى أسبوعية",
+      task:"جهّز لي خطة محتوى أسبوعية لقناتي على تيك توك عن الحكايات القصيرة",
+      turns:[
+        "فتحت آخر ٣ إيميلات من منصة الحملات: فيه حملة جديدة لكتب صوتية بتقبل محتوى قصص، مدة الفيديو من ٢٥ لـ ٤٠ ثانية، والمراجعة بتاخد ٤٨ ساعة. بعتّ لهم استفسار عن مدة الحقوق، وسبت الرسالة في مجلد «محتاج قرار».",
+        "جبت أكتر ٣ هوكات اشتغلت في نفس النيش الأسبوع اللي فات: سؤال مفتوح، وجملة مقطوعة في نص الكلام، وبداية من غير مقدمة. أعلى احتفاظ في أول ٣ ثواني كان ٦٨٪ للهوك اللي بيبدأ من نص الحكاية. الأرقام من آخر ٤٠ فيديو، مش تقديرات.",
+        "على الأساس ده الخطة ٥ فيديوهات: السبت والاتنين والأربع نسخة ٣٠ ثانية، والثلاث والخميس نسخة ٤٥ ثانية للحملة. كل فيديو له هوك جاهز وموعد نشر ٧ مساءً، وفيه ٣٠ دقيقة احتياطي كل يوم للتصوير. المواعيد اتحطت في التقويم.",
+        "كتبت ٥ سكريبتات، كل واحد ٦٠ كلمة بالظبط، وآخر سطر سؤال عشان التعليقات. أول واحد: «جرّبت أنام ٤ ساعات لمدة أسبوع… وفي اليوم الخامس حصل حاجة مش متوقعة.» جاهز أطلّع النسخة النهائية أو أعدّل النبرة."
+      ],
+      sum:{t:"قرارات الاجتماع", items:[
+        "٥ فيديوهات في الأسبوع: ٣ قصيرة و٢ أطول للحملة، النشر ٧ مساءً",
+        "الهوك من نص الحكاية لأنه أعلى احتفاظ (٦٨٪ في أول ٣ ثواني)",
+        "٣٠ دقيقة تصوير احتياطي كل يوم + ٥ سكريبتات جاهزة للمراجعة"
+      ]}
+    },
+    {
+      chip:"تلخيص اجتماع عميل",
+      task:"لخّص اجتماع العميل النهاردة وجهّز إيميل متابعة",
+      turns:[
+        "قبل الاجتماع كان فيه إيميلين من نفس العميل: واحد بيطلب تعديل في السعر والتاني بيأكد التسليم يوم ٢٠. لقيت كمان موافقة قديمة من ٣ أكتوبر على نفس الشروط، فروّحتهم كلهم في ثريد واحد عشان مفيش حاجة تتوه.",
+        "راجعت الرقمين اللي اتقالوا في الاجتماع: الاستضافة ٤٠ دولار في السنة، ودي مطابقة لأسعار ٣ مزوّدين قارنتهم. أما «٥ أيام عمل» للتسليم فهي أقل من المتوسط لشغل بنفس الحجم (٧–١٠ أيام)، فالأحسن تتكتب كالتزام واضح مع مراجعة واحدة.",
+        "قرارات الاجتماع ٣: التسليم ٢٠ ديسمبر، سعر نهائي ٥٠٠٠ جنيه شامل تعديلين، والدفعة الأولى ٥٠٪ عند البدء. المسؤوليات: التصميم عليك، والمحتوى من العميل قبل ١٢ ديسمبر، والمتابعة يوم ١٥ الساعة ١١. التذكيرات اتعملت.",
+        "كتبت إيميل متابعة قصير: شكر في سطر، القرارات التلاتة في نقاط، والمطلوب من العميل قبل ١٢ ديسمبر بخط واضح. النبرة رسمية بس مش جافة، ومن غير أي وعد إضافي. جاهز للإرسال بعد مراجعتك."
+      ],
+      sum:{t:"قرارات الاجتماع", items:[
+        "التسليم ٢٠ ديسمبر · ٥٠٠٠ جنيه شامل تعديلين · دفعة أولى ٥٠٪",
+        "المحتوى من العميل قبل ١٢ ديسمبر — ده اللي بيوقف الجدول",
+        "إيميل متابعة جاهز + تذكير يوم ١٥ الساعة ١١"
+      ]}
+    },
+    {
+      chip:"مقارنة ٣ موبايلات",
+      task:"قارن لي ٣ موبايلات تحت ١٠ آلاف جنيه، الأهم عندي البطارية والكاميرا",
+      turns:[
+        "دورت في إيميلاتك على أي عرض: فيه كوبون خصم ١٠٪ من متجر إلكتروني صالح لحد ١٥ ديسمبر، وفيه فاتورة قديمة بتأكد إنك بتشتري من نفس المتجر. الكوبون يوفّر حوالي ٩٥٠ جنيه على الفئة دي.",
+        "قارنت ٣ موديلات في السوق المصري: الأول ٨٩٩٩ ببطارية ٥٠٠٠ مللي وكاميرا ٥٠ ميجا، التاني ٩٤٩٩ بشاشة AMOLED بس شحن أبطأ، والتالت ٩٧٩٩ بأقوى معالج وأضعف بطارية. الأسعار من صفحات المتاجر النهاردة، مش من مواقع مقارنة قديمة.",
+        "لو البطارية والكاميرا أولوية، الأول بيكسب: ١٤ ساعة استخدام فعلي مقابل ١١ و١٢ في نفس الاختبار. القرار: ٨٩٩٩ ناقص الكوبون = ٨٠٩٩. التاني بديل لو الشاشة أهم من البطارية. محتاجين قرارك قبل ١٥ عشان الكوبون.",
+        "جهزت مقارنة في ٥ سطور تنفع تبعتها لنفسك أو لأي حد بيسألك: السعر بعد الخصم، ساعات البطارية، الكاميرا، وأكبر عيب في كل واحد. وفي الآخر جملة قرار واحدة عشان متحتاجش تقرا الجدول كله."
+      ],
+      sum:{t:"الخلاصة", items:[
+        "الترشيح الأول: ٨٠٩٩ جنيه بعد كوبون الـ١٠٪ (بطارية ١٤ ساعة)",
+        "البديل: ٩٤٩٩ لو الشاشة أهم من البطارية",
+        "الكوبون صالح لحد ١٥ ديسمبر — القرار قبله"
+      ]}
+    },
+    {
+      chip:"عرض سعر لعميل",
+      task:"اكتب عرض سعر لعميل عايز منيو إلكتروني لمطعمه",
+      turns:[
+        "العميل ده بعت قبل كده مرتين: أول مرة سأل عن السعر، وتاني مرة بعت صور المنيو القديم. مفيش أي رد منّك لسه، وآخر رسالة بقالها ٦ أيام، فمحتاج رد يحسم الموضوع مش سؤال تاني.",
+        "شوفت أسعار شغل مشابه: صفحات المنيو الإلكترونية في مصر بين ٣٠٠٠ و٨٠٠٠ جنيه حسب عدد الأصناف والصور. عندك ٤٨ صنف في ٦ أقسام، فالفئة العادلة ٤٥٠٠–٥٥٠٠. أي رقم أقل من ٣٠٠٠ هيخليك تشتغل بخسارة لو حسبت ساعات التعديل.",
+        "العرض يبقى ٣ مراحل: ٥٠٠٠ جنيه للمنيو كامل بالصور، ١٥٠٠ جنيه زيادة لصفحة طلبات على واتساب، والتسليم ٥ أيام عمل مع مراجعتين. لو العميل دفع مرة واحدة، خصم ١٠٪ بالكتير ومتزيدش.",
+        "كتبت العرض في ١٥٠ كلمة: مشكلة العميل، الحل، السعر بالتفصيل، مدة التسليم، وخطوة واحدة واضحة في الآخر: «ابعت كلمة موافق وأنا أبدأ النهاردة». النبرة واثقة ومن غير اعتذار أو تسويق زيادة. جاهز للتعديل."
+      ],
+      sum:{t:"الخلاصة", items:[
+        "٥٠٠٠ جنيه للمنيو · +١٥٠٠ لصفحة الطلبات · تسليم ٥ أيام",
+        "مراجعتان بس، وأي زيادة بعدها بفلوس",
+        "عرض ١٥٠ كلمة جاهز — محتاج موافقتك على الرقم"
+      ]}
+    }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var grid=$("grid"), logEl=$("log"), logWrap=$("logWrap"), logCount=$("logCount"), capEl=$("cap"),
+      capWho=$("capWho"), capTime=$("capTime"), capText=$("capText"),
+      durEl=$("dur"), waveEl=$("wave"), tasksEl=$("tasks"), after=$("after"),
+      input=$("task"), sub=$("sub"), prog=$("prog");
+
+  AGENTS.forEach(function(a,i){
+    var d=document.createElement("div");
+    d.className="ag"; d.id="ag"+i;
+    d.style.setProperty("--ac",a.c);
+    d.style.setProperty("--soft",a.s);
+    d.innerHTML =
+      '<div class="ag-top"><span class="av"><svg><use href="#spark"/></svg></span>'+
+      '<span class="st" id="st'+i+'">جاهز</span></div>'+
+      '<div class="ag-name">'+a.name+'</div>'+
+      '<div class="ag-role">'+a.role+'</div>'+
+      '<div class="ag-note">'+a.note+'</div>'+
+      '<div class="eq"><i></i><i></i><i></i><i></i></div>';
+    grid.appendChild(d);
+  });
+
+  var wvHtml="";
+  for(var w=0;w<38;w++){
+    var h=(0.18+Math.random()*0.42).toFixed(2);
+    wvHtml+='<b style="--h:'+h+';animation-delay:'+(Math.random()*1.1).toFixed(2)+'s"></b>';
+  }
+  waveEl.innerHTML=wvHtml;
+
+  Array.prototype.forEach.call(document.querySelectorAll(".eq"),function(eq){
+    var h=""; for(var k=0;k<4;k++){ h+='<i style="animation-delay:'+(k*0.12).toFixed(2)+'s"></i>'; }
+    eq.innerHTML=h;
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".task"),function(b){
+    b.addEventListener("click",function(){ run(SCENARIOS[+b.dataset.i]); });
+  });
+
+  var runId=0, timerId=null, t0=0, frozen=0, current=null;
+
+  function pad(n){ return (n<10?"0":"")+n; }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function fmt(ms){ var s=Math.max(0,Math.floor(ms/1000)); return pad(Math.floor(s/60))+":"+pad(s%60); }
+  function setTimer(){ durEl.textContent = fmt(frozen + (t0 ? Date.now()-t0 : 0)); }
+  function startClock(){ t0=Date.now(); clearInterval(timerId); timerId=setInterval(setTimer,1000); setTimer(); }
+  function stopClock(){ frozen += (t0 ? Date.now()-t0 : 0); t0=0; clearInterval(timerId); setTimer(); }
+
+  function setAgent(i, mode){
+    var el=$("ag"+i), st=$("st"+i);
+    el.classList.toggle("on", mode==="on");
+    el.classList.toggle("done", mode==="done");
+    st.textContent = mode==="on" ? "بيتكلم" : mode==="type" ? "بيكتب…" : mode==="done" ? "خلص" : "جاهز";
+  }
+  function clearAgents(){ AGENTS.forEach(function(_,i){ setAgent(i,"idle"); }); }
+  function speakWave(on){ waveEl.classList.toggle("on", !!on); }
+
+  function capSpeaker(i){
+    var a=AGENTS[i];
+    capEl.style.setProperty("--ac",a.c);
+    capWho.innerHTML='<svg><use href="#spark"/></svg><span>'+a.name+' · '+a.role+'</span>';
+  }
+  function typingDots(){
+    capText.classList.remove("muted","caret");
+    capText.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  function typeText(txt, myId){
+    return new Promise(function(resolve){
+      var n=0;
+      capText.classList.add("caret");
+      capText.textContent="";
+      var iv=setInterval(function(){
+        if(myId!==runId){ clearInterval(iv); resolve(false); return; }
+        n+=2;
+        capText.textContent=txt.slice(0,n);
+        if(n>=txt.length){ clearInterval(iv); capText.textContent=txt; capText.classList.remove("caret"); resolve(true); }
+      }, 22);
+    });
+  }
+
+  function addRow(i, txt, time){
+    var a=AGENTS[i], r=document.createElement("div");
+    r.className="row";
+    r.style.setProperty("--ac",a.c);
+    r.innerHTML='<span class="who"><b>'+a.name+'</b><s>'+time+'</s></span><span class="txt"></span>';
+    r.querySelector(".txt").textContent=txt;
+    logEl.appendChild(r);
+    logCount.textContent=ar(i+1)+" من "+ar(AGENTS.length);
+    logEl.scrollTop=logEl.scrollHeight;
+  }
+
+  function addSys(txt){
+    var r=document.createElement("div");
+    r.className="row sys";
+    r.innerHTML='<span class="who"><b>المهمة</b></span><span class="txt"></span>';
+    r.querySelector(".txt").textContent=txt;
+    logEl.appendChild(r);
+    logEl.scrollTop=logEl.scrollHeight;
+  }
+
+  function showSummary(sc){
+    var a=AGENTS[2];
+    capEl.style.setProperty("--ac",a.c);
+    capWho.innerHTML='<svg><use href="#spark"/></svg><span>النتيجة النهائية</span>';
+    capTime.textContent="خلصنا";
+    capText.classList.remove("caret","muted");
+    var ul = sc.sum.items.map(function(x){ return "<li>"+x+"</li>"; }).join("");
+    capText.innerHTML='<p class="sum-t">'+sc.sum.t+'</p><ul class="sum">'+ul+'</ul>';
+  }
+
+  function reset(){
+    runId++;
+    clearAgents(); speakWave(false);
+    logEl.innerHTML=""; logWrap.hidden=true;
+    tasksEl.hidden=false; after.hidden=true;
+    prog.style.width="0%";
+    capEl.style.setProperty("--ac","#8ea6ff");
+    capWho.innerHTML='<svg><use href="#spark"/></svg><span>الفريق</span>';
+    capTime.textContent="جاهز";
+    capText.className="cap-text muted";
+    capText.textContent="اختار مهمة من تحت، أو اكتب مهمتك، والفريق هيبدأ يتوزّع الشغل ويجيب لك نتيجة.";
+    frozen=0; t0=0; clearInterval(timerId); durEl.textContent="00:00";
+    sub.textContent="٤ وكلاء بيشتغلوا معاك على نفس المهمة";
+  }
+
+  function freeScenario(task){
+    return {
+      chip:task, task:task,
+      turns:[
+        "دورت في البريد على أي حاجة ليها علاقة بـ«"+task+"»: لقيت ٣ رسائل مترابطة، ربطتهم في ثريد واحد، وفيه قرار مستني رد منك في آخر رسالة.",
+        "جمعت الأرقام والحقائق اللي المهمة دي محتاجاها، وقارنتها من مصدرين بدل ما آخد أول نتيجة. الفرق اللي يستاهل: الأرقام الحالية في السوق أحدث من اللي في ملاحظاتك القديمة.",
+        "قسّمت المهمة على ٣ خطوات بمواعيد: خطوة النهاردة، خطوة بكرة، ومراجعة يوم الخميس. فيه تذكير قبل كل خطوة بـ٢٤ ساعة، ووقت احتياطي لو حصل تأخير.",
+        "كتبت النسخة النهائية في ٦ سطور: البداية بالمطلوب، النص في نقاط، وخطوة واحدة واضحة في الآخر. جاهز أعدّل النبرة أو أطوّل النص لو حابب."
+      ],
+      sum:{t:"ملخص سريع", items:[
+        "المهمة اتقسّمت على ٣ خطوات بمواعيد محددة",
+        "الأرقام اتأكدت من مصدرين، والأحدث هو المعتمد",
+        "نص نهائي جاهز للمراجعة"
+      ]}
+    };
+  }
+
+  async function run(sc){
+    var myId = ++runId;
+    current = sc;
+    clearAgents(); speakWave(false);
+    logEl.innerHTML=""; logWrap.hidden=false; logCount.textContent="٠ من ٤";
+    tasksEl.hidden=true; after.hidden=true;
+    prog.style.width="0%";
+    capEl.style.setProperty("--ac","#9aa6ff");
+    capWho.innerHTML='<svg><use href="#spark"/></svg><span>توزيع المهمة</span>';
+    capTime.textContent="00:00";
+    frozen=0; startClock(); speakWave(true);
+    sub.textContent="المهمة: "+sc.chip;
+
+    addSys(sc.task);
+    var ok = await typeText(sc.task, myId);
+    if(!ok) return;
+    await sleep(650); if(myId!==runId) return;
+
+    for(var i=0;i<sc.turns.length;i++){
+      if(myId!==runId) return;
+      setAgent(i,"type"); speakWave(true);
+      capSpeaker(i);
+      capTime.textContent=fmt(Date.now()-t0);
+      typingDots();
+      await sleep(800); if(myId!==runId) return;
+      setAgent(i,"on");
+      var finished = await typeText(sc.turns[i], myId);
+      if(!finished) return;
+      addRow(i, sc.turns[i], fmt(Date.now()-t0));
+      setAgent(i,"done");
+      prog.style.width=Math.round((i+1)/sc.turns.length*100)+"%";
+      await sleep(480); if(myId!==runId) return;
+    }
+
+    if(myId!==runId) return;
+    stopClock(); speakWave(false);
+    showSummary(sc);
+    after.hidden=false; tasksEl.hidden=true;
+    sub.textContent="٤ وكلاء · خلصنا في "+durEl.textContent;
+    requestAnimationFrame(function(){ logEl.scrollTop=logEl.scrollHeight; });
+  }
+
+  $("send").addEventListener("click", function(){
+    var v=input.value.trim();
+    if(!v){ input.focus(); return; }
+    input.value="";
+    run(freeScenario(v));
+  });
+  input.addEventListener("keydown", function(e){
+    if(e.key==="Enter"){ e.preventDefault(); $("send").click(); }
+  });
+  $("stop").addEventListener("click", function(){ reset(); });
+  $("replay").addEventListener("click", function(){ if(current) run(current); });
+  $("newtask").addEventListener("click", function(){
+    reset(); input.value=""; input.focus();
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>
